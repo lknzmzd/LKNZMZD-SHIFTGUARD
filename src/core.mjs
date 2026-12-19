@@ -15,7 +15,7 @@ export function amountCents(value) {
 export function calculateShift(shift) {
   const start=wallMinutes(shift.start), end=wallMinutes(shift.end);
   const duration=end-start, rest=Number(shift.breakMinutes);
-  if(shift.breakMinutes==="" || !Number.isInteger(rest) || rest<0 || rest>=duration || duration<=0 || duration>1440) throw Error("Shift must be 1–1440 minutes, with a shorter nonnegative unpaid break.");
+  if(!((typeof shift.breakMinutes==="number") || (typeof shift.breakMinutes==="string" && /^\d{1,4}$/.test(shift.breakMinutes))) || !Number.isInteger(rest) || rest<0 || rest>=duration || duration<=0 || duration>1440) throw Error("Shift must be 1–1440 minutes, with a shorter nonnegative unpaid break.");
   const rate=amountCents(shift.hourlyRate), extra=amountCents(shift.premium);
   if(rate===0) throw Error("Hourly rate must be positive.");
   const paid=duration-rest, base=Math.round(paid*rate/60);

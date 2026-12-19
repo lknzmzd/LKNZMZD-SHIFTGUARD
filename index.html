@@ -1,7 +1,60 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ShiftGuard | LKNZMZD</title><link rel="stylesheet" href="style.css"></head>
-<body><main><header><small>LKNZMZD / WORK & PAY</small><h1>ShiftGuard</h1><p>Know your hours. Verify your pay.</p></header>
-<section class="notice">Prototype: gross hourly estimates only. Enter your own rates and premiums. No tax, statutory overtime, holiday or daylight-saving adjustment. Overnight shifts count toward their start month. Records stay in this browser; this is not a secure vault or backup.</section>
-<section><h2>Monthly overview</h2><label>Month <input type="month" id="month" required></label><div class="metrics" id="metrics"></div><label>Comparable gross payslip amount (€) <input id="actual" type="number" min="0" step=".01" placeholder="Optional"></label><p id="difference" aria-live="polite"></p></section>
-<section><h2>Record a shift</h2><form id="shift"><div class="fields"><label>Start <input name="start" type="datetime-local" required></label><label>End <input name="end" type="datetime-local" required></label><label>Unpaid break (minutes) <input name="breakMinutes" type="number" min="0" max="1439" step="1" value="60" required></label><label>Gross hourly rate (€) <input name="hourlyRate" type="number" min=".01" step=".01" required></label><label>Additional gross premium (€) <input name="premium" type="number" min="0" step=".01" value="0" required></label></div><button type="submit">Add shift</button></form></section>
-<section><div class="bar"><h2>Shift history</h2><button id="export" type="button" class="secondary">Export all JSON</button></div><div class="scroll"><table><thead><tr><th>Start</th><th>End</th><th>Paid hours</th><th>Gross estimate</th><th>Action</th></tr></thead><tbody id="history"></tbody></table></div></section><p role="status" id="status"></p><footer>v0.1.0 · Local-first prototype</footer></main><script type="module" src="src/app.mjs"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Record shifts, track gross hourly pay, and keep a private correction history.">
+  <title>ShiftGuard | LKNZMZD</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <div><small>LKNZMZD / WORK & PAY</small><h1>ShiftGuard</h1><p>Know your hours. Verify your pay.</p></div>
+    <div class="version">v0.2.0</div>
+  </header>
+  <p class="notice">Gross hourly estimates only. No tax, statutory overtime, holiday or daylight-saving adjustment. Overnight shifts count toward their start month. Records stay in this browser; export backups regularly.</p>
+  <div id="storage-warning" class="warning" role="alert" hidden></div>
+  <section>
+    <div class="bar"><h2>Monthly overview</h2><label>Month <input type="month" id="month" required></label></div>
+    <div class="metrics" id="metrics"></div>
+    <label>Comparable gross payslip amount (€) <input id="actual" type="number" min="0" step=".01" placeholder="Optional"></label>
+    <p id="difference" aria-live="polite"></p>
+  </section>
+  <section id="entry">
+    <h2 id="form-title">Record a shift</h2>
+    <form id="shift">
+      <fieldset id="shift-fields">
+        <div class="fields">
+          <label>Start <input name="start" type="datetime-local" required></label>
+          <label>End <input name="end" type="datetime-local" required></label>
+          <label>Unpaid break (minutes) <input name="breakMinutes" type="number" min="0" max="1439" step="1" value="60" required></label>
+          <label>Gross hourly rate (€) <input name="hourlyRate" type="number" min=".01" max="9999999.99" step=".01" required></label>
+          <label>Additional gross premium (€) <input name="premium" type="number" min="0" max="9999999.99" step=".01" value="0" required></label>
+          <label id="reason-label" hidden>Correction reason <input name="reason" maxlength="250"></label>
+        </div>
+        <div class="actions"><button id="submit" type="submit">Add shift</button><button id="cancel" type="button" class="secondary" hidden>Cancel edit</button></div>
+      </fieldset>
+    </form>
+  </section>
+  <section>
+    <div class="bar"><h2>Shift history</h2><button id="csv" type="button" class="secondary">Export month CSV</button></div>
+    <div class="scroll"><table><thead><tr><th>Start</th><th>End</th><th>Break</th><th>Paid hours</th><th>Gross estimate</th><th>Action</th></tr></thead><tbody id="history"></tbody></table></div>
+  </section>
+  <section>
+    <h2>Backups & recovery</h2>
+    <p class="muted">JSON backups contain all shifts and correction details. Store them privately. Restoring replaces this browser's current ledger, not merges it. CSV is for review only.</p>
+    <div class="actions"><button id="export" type="button" class="secondary">Download JSON backup</button><button id="raw-export" type="button" class="secondary" hidden>Download unreadable data</button></div>
+    <label class="file-label">Select a ShiftGuard backup (JSON, up to 2 MB)<input id="import" type="file" accept=".json,application/json"></label>
+    <div id="preview" hidden class="preview"><p id="preview-text"></p><label class="check"><input id="ack" type="checkbox"> I saved any existing records I need. Replace this browser's ledger.</label><div class="actions"><button id="restore" type="button" disabled>Restore backup</button><button id="discard" type="button" class="secondary">Cancel</button></div></div>
+    <p id="backup-status" role="status"></p>
+  </section>
+  <section>
+    <h2>Correction history</h2><p class="muted">Local history of additions, edits and deletions — not tamper-proof. Older v0.1 entries have no recorded correction history.</p>
+    <p id="audit-count"></p><div id="audit"></div><button id="more" class="secondary" type="button" hidden>Show more changes</button>
+  </section>
+  <p role="status" id="status" class="status"></p>
+  <footer>v0.2.0 · Local-first prototype</footer>
+</main>
+<script type="module" src="src/app.mjs"></script>
+</body></html>

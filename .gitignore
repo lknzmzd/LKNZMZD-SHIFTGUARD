@@ -3,3 +3,9 @@
 node_modules/
 *.local
 shiftguard-export*.json
+
+shiftguard-backup*.json
+shiftguard-unreadable*.json
+shiftguard-*.csv
+playwright-report/
+test-results/
